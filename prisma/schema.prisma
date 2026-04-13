@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  googleId     String       @unique
+  email        String       @unique
+  name         String?
+  avatar       String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  chatSessions ChatSession[]
+  tokenUsages  TokenUsage[]
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  title     String        @default("New Chat")
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([updatedAt])
+}
+
+model ChatMessage {
+  id         String      @id @default(cuid())
+  role       MessageRole
+  content    String
+  sessionId  String
+  session    ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tokenUsage TokenUsage?
+  createdAt  DateTime    @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model TokenUsage {
+  id             String      @id @default(cuid())
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ipAddress      String
+  model          String
+  promptTokens   Int         @default(0)
+  completionTokens Int       @default(0)
+  totalTokens    Int         @default(0)
+  isGuest        Boolean     @default(false)
+  messageId      String?     @unique
+  message        ChatMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  createdAt      DateTime    @default(now())
+
+  @@index([userId])
+  @@index([ipAddress])
+  @@index([createdAt])
+  @@index([isGuest])
+  @@index([userId, createdAt])
+  @@index([ipAddress, createdAt])
+}
+
+enum MessageRole {
+  user
+  assistant
+}

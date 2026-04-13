@@ -1,0 +1,20 @@
+# Development: hanya PostgreSQL, tanpa app container
+# Gunakan: docker compose -f docker-compose.dev.yml up -d
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chatbitcoder
+      POSTGRES_PASSWORD: chatbitcoder
+      POSTGRES_DB: chatbitcoder
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+
+volumes:
+  pgdata_dev:
