@@ -14,7 +14,7 @@ import { GuestLimitMiddleware } from './common/guest-limit.middleware';
   imports: [
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public'),
-      exclude: ['/api/(.*)'],
+      exclude: ['/api/{*path}'],
     }),
     PrismaModule,
     SearchModule,
